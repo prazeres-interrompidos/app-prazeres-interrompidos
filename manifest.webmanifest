@@ -11,7 +11,7 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "theme_color": "#103c40",
   "background_color": "#103c40",
   "categories": [
@@ -36,7 +36,7 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "./manifest.webmanifest?v=9",
+      "url": "./manifest.webmanifest?v=10",
       "id": "https://prazeres-interrompidos.github.io/app-prazeres-interrompidos/"
     }
   ]
