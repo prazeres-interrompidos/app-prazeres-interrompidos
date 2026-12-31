@@ -21,7 +21,7 @@ test('Uses the Lisbon date across summer time and the autumn clock change', () =
   assert.equal(lisbonDay(new Date('2026-11-19T23:30:00Z')), '2026-11-19');
 });
 
-test('Keeps the daily best for positions in Top 10', () => {
+test('Keeps the daily best for Books/Arts Top 10 and national General Top 250', () => {
   const data = payload([
     { ...observation, rank: 8 }, { ...observation, rank: 3 },
     { ...observation, category: '1301', rank: 10 },
@@ -30,7 +30,7 @@ test('Keeps the daily best for positions in Top 10', () => {
     { ...observation, country: 'mo', source: 'apple_rss', rank: 1 }
   ]);
   assert.deepEqual(selectRankings(data, now).map(r => [r.country, r.category, r.rank]),
-    [['pt', '1482', 3], ['pt', '1301', 10], ['br', '1482', 2], ['mo', '1482', 1]]);
+    [['pt', '1482', 3], ['pt', '1301', 10], ['pt', '26', 11], ['br', '1482', 2], ['mo', '1482', 1]]);
 });
 
 test('Retains valid results from a partial collection but rejects incomplete or diagnostic rounds', () => {
@@ -40,16 +40,17 @@ test('Retains valid results from a partial collection but rejects incomplete or 
   assert.deepEqual(selectRankings(data, now), []);
 });
 
-test('Books, Arts and General positions outside Top 10 are excluded', () => {
+test('Books and Arts positions above 10 are excluded; General positions up to 250 are shown in all national markets', () => {
   for (const rank of [11, 75, 166, 200, 250]) {
     const data = payload([
       { ...observation, category: '1482', rank: 11 },
       { ...observation, category: '1301', rank: 15 },
-      { ...observation, category: '26', rank }
+      { ...observation, category: '26', rank },
+      { ...observation, country: 'br', category: '26', rank }
     ]);
-    assert.deepEqual(selectRankings(data, now).map(r => [r.category, r.rank]), []);
+    assert.deepEqual(selectRankings(data, now).map(r => [r.country, r.category, r.rank]), [['pt', '26', rank], ['br', '26', rank]]);
   }
-  for (const change of [{ rank: null, status: 'not_found' }, { rank: '166' }, { rank: 0 }, { rank: 166, divergent: true }]) {
+  for (const change of [{ rank: null, status: 'not_found' }, { rank: '166' }, { rank: 0 }, { rank: 251 }, { rank: 166, divergent: true }]) {
     assert.deepEqual(selectRankings(payload([{ ...observation, category: '26', ...change }]), now), []);
   }
 });
