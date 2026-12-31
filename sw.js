@@ -1,5 +1,5 @@
-const CACHE = 'prazeres-app-shell-v24';
-const SHELL = ['./', './index.html', './styles.css?v=6', './app.js?v=17', './apple-top10.css?v=5fcafa1f5e27', './apple-top10.js?v=5fcafa1f5e27', './manifest.webmanifest?v=10', './assets/app-icon-192-v9.png', './assets/app-icon-512-v9.png', './assets/favicon-v9.png', './assets/logo-prazeres.jpg', './assets/logo-192.png', './assets/logo-apple.png?v=4'];
+const CACHE = 'prazeres-app-shell-v25';
+const SHELL = ['./', './index.html', './styles.css?v=6', './app.js?v=17', './apple-top10.css?v=5fcafa1f5e27', './apple-top10.js?v=b46aca49ac4d', './manifest.webmanifest?v=10', './assets/app-icon-192-v9.png', './assets/app-icon-512-v9.png', './assets/favicon-v9.png', './assets/logo-prazeres.jpg', './assets/logo-192.png', './assets/logo-apple.png?v=4'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
