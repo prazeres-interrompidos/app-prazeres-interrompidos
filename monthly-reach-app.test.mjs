@@ -22,7 +22,7 @@ test('The installed app entry point places an initially hidden monthly reach bef
 test('All changed opening-page assets are versioned in the installable app shell, not the live data feed', async () => {
   const html = await read('index.html');
   const sw = await read('sw.js');
-  assert.match(sw, /prazeres-app-shell-v26/);
+  assert.match(sw, /prazeres-app-shell-v27/);
   for (const asset of ['monthly-reach.css','monthly-reach.js','apple-top10.js']) {
     const version = createHash('sha256').update(await read(asset)).digest('hex').slice(0,12);
     assert.ok(html.includes(`./${asset}?v=${version}`), `${asset} HTML version`);
