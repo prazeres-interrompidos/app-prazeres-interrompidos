@@ -21,16 +21,16 @@ test('Uses the Lisbon date across summer time and the autumn clock change', () =
   assert.equal(lisbonDay(new Date('2026-11-19T23:30:00Z')), '2026-11-19');
 });
 
-test('Keeps the daily best for Books/Arts Top 10 and national General Top 250', () => {
+test('Keeps the daily best for Books/Arts Top 20 and national General Top 250', () => {
   const data = payload([
     { ...observation, rank: 8 }, { ...observation, rank: 3 },
-    { ...observation, category: '1301', rank: 10 },
+    { ...observation, category: '1301', rank: 20 },
     { ...observation, category: '26', rank: 11 },
     { ...observation, country: 'br', rank: 2 },
     { ...observation, country: 'mo', source: 'apple_rss', rank: 1 }
   ]);
   assert.deepEqual(selectRankings(data, now).map(r => [r.country, r.category, r.rank]),
-    [['pt', '1482', 3], ['pt', '1301', 10], ['pt', '26', 11], ['br', '1482', 2], ['mo', '1482', 1]]);
+    [['pt', '1482', 3], ['pt', '1301', 20], ['pt', '26', 11], ['br', '1482', 2], ['mo', '1482', 1]]);
 });
 
 test('Retains valid results from a partial collection but rejects incomplete or diagnostic rounds', () => {
@@ -40,11 +40,11 @@ test('Retains valid results from a partial collection but rejects incomplete or 
   assert.deepEqual(selectRankings(data, now), []);
 });
 
-test('Books and Arts positions above 10 are excluded; General positions up to 250 are shown in all national markets', () => {
-  for (const rank of [11, 75, 166, 200, 250]) {
+test('Books and Arts positions above 20 are excluded; General positions up to 250 are shown in all national markets', () => {
+  for (const rank of [1, 11, 20, 21, 75, 166, 200, 250]) {
     const data = payload([
-      { ...observation, category: '1482', rank: 11 },
-      { ...observation, category: '1301', rank: 15 },
+      { ...observation, category: '1482', rank: 21 },
+      { ...observation, category: '1301', rank: 21 },
       { ...observation, category: '26', rank },
       { ...observation, country: 'br', category: '26', rank }
     ]);
@@ -52,6 +52,13 @@ test('Books and Arts positions above 10 are excluded; General positions up to 25
   }
   for (const change of [{ rank: null, status: 'not_found' }, { rank: '166' }, { rank: 0 }, { rank: 251 }, { rank: 166, divergent: true }]) {
     assert.deepEqual(selectRankings(payload([{ ...observation, category: '26', ...change }]), now), []);
+  }
+});
+
+test('Books and Arts positions 1 through 20 are eligible in every market', () => {
+  for (const country of ['pt', 'br', 'mo']) for (const category of ['1482','1301']) {
+    for (const rank of [1, 10, 11, 19, 20]) assert.equal(selectRankings(payload([{ ...observation, country, category, rank }]), now).length, 1);
+    for (const rank of [21, 250]) assert.equal(selectRankings(payload([{ ...observation, country, category, rank }]), now).length, 0);
   }
 });
 
@@ -165,7 +172,11 @@ test('An open page keeps the dated result at midnight and during an outage, then
   assert.equal(brazil.children[1].textContent, 'Brasil');
   assert.equal(list.children[1].children[0].textContent, '10.º');
   data.run.observations.pop();
-  data.run.observations[0].rank = 11;
+  data.run.observations[0].rank = 20;
+  await events.get('online')();
+  assert.equal(section.hidden, false);
+  assert.equal(list.children[0].children[0].textContent, '20.º');
+  data.run.observations[0].rank = 21;
   await events.get('online')();
   assert.equal(section.hidden, true);
   assert.equal(list.children.length, 0);
